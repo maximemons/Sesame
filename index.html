@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sésame</title>
+  <meta name="description" content="Générateur de mots de passe, phrases secrètes et codes PIN. Tout est calculé dans le navigateur, rien n’est envoyé ni gardé.">
+  <meta name="theme-color" content="#ECF1EE" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0B1311" media="(prefers-color-scheme: dark)">
+  <meta name="referrer" content="no-referrer">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Sésame">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Icônes réutilisées (navigation, actions) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 20 3M16 7l3 3M14 9l2 2"/></symbol>
+    <symbol id="i-phrase" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="6" height="10" rx="2"/><rect x="9" y="7" width="6" height="10" rx="2"/><rect x="16" y="7" width="6" height="10" rx="2"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="1.4" fill="currentColor"/><circle cx="12" cy="6" r="1.4" fill="currentColor"/><circle cx="18" cy="6" r="1.4" fill="currentColor"/><circle cx="6" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="18" cy="12" r="1.4" fill="currentColor"/><circle cx="6" cy="18" r="1.4" fill="currentColor"/><circle cx="12" cy="18" r="1.4" fill="currentColor"/><circle cx="18" cy="18" r="1.4" fill="currentColor"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+    <symbol id="i-recent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-2.6 3.5M6.6 6.6C3.7 8.5 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/><path d="m2 2 20 20"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5M3 21v-5h5"/></symbol>
+  </svg>
+
+  <header class="top">
+    <a class="brand" href="#motdepasse" aria-label="Sésame, accueil">
+      <img src="favicon.svg" alt="" width="32" height="32">
+      <span>Sésame</span>
+    </a>
+    <button class="account-btn" id="settingsBtn" type="button" aria-haspopup="dialog">
+      <svg class="gear" aria-hidden="true"><use href="#i-gear"/></svg>
+      <span>Réglages</span>
+    </button>
+  </header>
+
+  <main id="main">
+
+    <!-- ================= Mot de passe ================= -->
+    <section class="view" id="view-motdepasse" aria-labelledby="t-mdp">
+      <h1 id="t-mdp">Mot de passe</h1>
+      <p class="lede">Une suite de caractères tirée au hasard, à ranger dans un gestionnaire de mots de passe.</p>
+
+      <div data-vault="password"></div>
+
+      <div class="panel">
+        <div class="row spread">
+          <label class="field-label" for="pwLength" style="margin:0">Longueur</label>
+          <div class="stepper" role="group" aria-label="Longueur">
+            <button type="button" data-step="-1" data-target="pwLength" aria-label="Un caractère de moins">−</button>
+            <output id="pwLengthOut" aria-live="polite">20</output>
+            <button type="button" data-step="1" data-target="pwLength" aria-label="Un caractère de plus">+</button>
+          </div>
+        </div>
+        <input type="range" id="pwLength" min="6" max="64" step="1" value="20" class="slider">
+
+        <span class="field-label" id="lblSets" style="margin-top:16px">Caractères</span>
+        <div class="chips" role="group" aria-labelledby="lblSets">
+          <button class="chip set" type="button" data-set="lower">abc <small>minuscules</small></button>
+          <button class="chip set" type="button" data-set="upper">ABC <small>majuscules</small></button>
+          <button class="chip set digit" type="button" data-set="digits">123 <small>chiffres</small></button>
+          <button class="chip set symbol" type="button" data-set="symbols">#$&amp; <small>symboles</small></button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <label class="switch" style="margin-bottom:14px">
+          <span>
+            <strong>Éviter les caractères ambigus</strong><br>
+            <span class="muted">Sans 0 et O, 1, l et I, ni crochets ou guillemets : plus simple à recopier.</span>
+          </span>
+          <input type="checkbox" id="pwNoAmbiguous">
+          <span class="track" aria-hidden="true"></span>
+        </label>
+        <label class="switch">
+          <span>
+            <strong>Au moins un de chaque</strong><br>
+            <span class="muted">Pour les sites qui exigent un chiffre, une majuscule ou un symbole.</span>
+          </span>
+          <input type="checkbox" id="pwRequireEach">
+          <span class="track" aria-hidden="true"></span>
+        </label>
+      </div>
+    </section>
+
+    <!-- ================= Phrase secrète ================= -->
+    <section class="view" id="view-phrase" aria-labelledby="t-phrase">
+      <h1 id="t-phrase">Phrase secrète</h1>
+      <p class="lede">Des mots tirés au hasard : aussi solide qu’un mot de passe, bien plus facile à retenir et à taper.</p>
+
+      <div data-vault="passphrase"></div>
+
+      <div class="panel">
+        <div class="row spread">
+          <span class="field-label" id="lblWords" style="margin:0">Nombre de mots</span>
+          <div class="stepper" role="group" aria-labelledby="lblWords">
+            <button type="button" data-step="-1" data-target="ppWords" aria-label="Un mot de moins">−</button>
+            <output id="ppWords" aria-live="polite">6</output>
+            <button type="button" data-step="1" data-target="ppWords" aria-label="Un mot de plus">+</button>
+          </div>
+        </div>
+
+        <span class="field-label" id="lblSep" style="margin-top:16px">Entre les mots</span>
+        <div class="chips" id="sepChips" role="group" aria-labelledby="lblSep">
+          <button class="chip mono" type="button" data-sep="dash" aria-label="Tiret">-</button>
+          <button class="chip mono" type="button" data-sep="dot" aria-label="Point">.</button>
+          <button class="chip mono" type="button" data-sep="underscore" aria-label="Tiret bas">_</button>
+          <button class="chip" type="button" data-sep="space">Espace</button>
+          <button class="chip" type="button" data-sep="digit">Un chiffre</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <label class="switch" style="margin-bottom:14px">
+          <span>
+            <strong>Majuscule à chaque mot</strong><br>
+            <span class="muted">Plus lisible, et accepté par les sites qui demandent une majuscule.</span>
+          </span>
+          <input type="checkbox" id="ppCapitalize">
+          <span class="track" aria-hidden="true"></span>
+        </label>
+        <label class="switch">
+          <span>
+            <strong>Glisser un nombre</strong><br>
+            <span class="muted">Deux chiffres placés au hasard entre les mots.</span>
+          </span>
+          <input type="checkbox" id="ppAddNumber">
+          <span class="track" aria-hidden="true"></span>
+        </label>
+        <p class="muted" id="ppInfo" style="margin:14px 0 0"></p>
+      </div>
+    </section>
+
+    <!-- ================= Code PIN ================= -->
+    <section class="view" id="view-pin" aria-labelledby="t-pin">
+      <h1 id="t-pin">Code PIN</h1>
+      <p class="lede">Un code chiffré pour un téléphone, un cadenas ou une carte.</p>
+
+      <div data-vault="pin"></div>
+
+      <div class="panel">
+        <div class="row spread">
+          <span class="field-label" id="lblPin" style="margin:0">Nombre de chiffres</span>
+          <div class="stepper" role="group" aria-labelledby="lblPin">
+            <button type="button" data-step="-1" data-target="pinLength" aria-label="Un chiffre de moins">−</button>
+            <output id="pinLength" aria-live="polite">6</output>
+            <button type="button" data-step="1" data-target="pinLength" aria-label="Un chiffre de plus">+</button>
+          </div>
+        </div>
+        <label class="switch" style="margin-top:16px">
+          <span>
+            <strong>Éviter les codes faciles</strong><br>
+            <span class="muted">Pas de 0000, 1234, 1212 ni d’année comme 1987.</span>
+          </span>
+          <input type="checkbox" id="pinAvoidWeak">
+          <span class="track" aria-hidden="true"></span>
+        </label>
+      </div>
+      <p class="muted note">Un PIN est faible par nature : il tient parce que l’appareil bloque après quelques essais. Ne l’utilise pas là où un mot de passe est possible.</p>
+    </section>
+
+    <!-- ================= Vérifier ================= -->
+    <section class="view" id="view-verifier" aria-labelledby="t-verif">
+      <h1 id="t-verif">Vérifier un mot de passe</h1>
+      <p class="lede">Tape un mot de passe pour estimer sa solidité. L’analyse se fait sur cet appareil : rien n’est envoyé ni gardé.</p>
+
+      <div class="panel">
+        <label class="field-label" for="checkInput">Mot de passe à vérifier</label>
+        <div class="input-eye">
+          <input type="password" id="checkInput" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Tape ou colle un mot de passe">
+          <button type="button" id="checkEye" aria-label="Afficher le mot de passe" aria-pressed="false">
+            <svg aria-hidden="true"><use href="#i-eye"/></svg>
+          </button>
+        </div>
+        <div class="meter" id="checkMeter" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <p class="verdict-line" id="checkVerdict" aria-live="polite">En attente d’un mot de passe</p>
+        <ul class="issues" id="checkIssues"></ul>
+      </div>
+      <p class="muted note">C’est une estimation prudente, pas une garantie : un mot de passe déjà utilisé ailleurs ou paru dans une fuite reste à changer, même s’il semble solide.</p>
+    </section>
+
+    <!-- ================= Récents ================= -->
+    <section class="view" id="view-recents" aria-labelledby="t-recents">
+      <h1 id="t-recents">Récents</h1>
+      <p class="lede" id="recentsLede">Tes derniers secrets générés. Ils restent en mémoire le temps de la session et disparaissent quand tu fermes ou recharges la page.</p>
+
+      <div class="panel">
+        <ul class="recents" id="recentsList"></ul>
+      </div>
+      <button class="btn danger block" id="recentsClear" type="button">Oublier les récents</button>
+    </section>
+  </main>
+
+  <nav class="tabs" aria-label="Navigation principale">
+    <ul>
+      <li><a href="#motdepasse"><svg aria-hidden="true"><use href="#i-key"/></svg>Mot de passe</a></li>
+      <li><a href="#phrase"><svg aria-hidden="true"><use href="#i-phrase"/></svg>Phrase</a></li>
+      <li><a href="#pin"><svg aria-hidden="true"><use href="#i-pin"/></svg>PIN</a></li>
+      <li><a href="#verifier"><svg aria-hidden="true"><use href="#i-check"/></svg>Vérifier</a></li>
+      <li><a href="#recents"><svg aria-hidden="true"><use href="#i-recent"/></svg>Récents</a></li>
+    </ul>
+  </nav>
+
+  <!-- Coffre : affichage du secret, inséré dans chaque générateur -->
+  <template id="vaultTpl">
+    <div class="vault">
+      <p class="secret" data-secret aria-live="polite"></p>
+      <div class="vault-actions">
+        <button class="btn on-vault" type="button" data-copy>
+          <svg aria-hidden="true"><use href="#i-copy"/></svg><span>Copier</span>
+        </button>
+        <button class="icon-btn" type="button" data-eye aria-label="Masquer" aria-pressed="false">
+          <svg aria-hidden="true"><use href="#i-eye-off"/></svg>
+        </button>
+        <button class="icon-btn" type="button" data-regen aria-label="Générer un nouveau">
+          <svg aria-hidden="true"><use href="#i-refresh"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="strength">
+      <div class="meter" data-meter aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <p class="strength-text" data-strength></p>
+    </div>
+  </template>
+
+  <!-- Réglages -->
+  <dialog id="settingsDialog" aria-labelledby="setTitle">
+    <div class="dialog-body">
+      <button class="dialog-close" type="button" data-close aria-label="Fermer">×</button>
+      <h2 id="setTitle">Réglages</h2>
+
+      <section>
+        <p class="muted">Tout est généré dans ce navigateur. Aucun secret n’est envoyé sur Internet ni écrit sur l’appareil : seuls ces réglages sont gardés.</p>
+      </section>
+
+      <section>
+        <label class="switch" style="margin-bottom:14px">
+          <span>Vider le presse-papiers 30 secondes après une copie</span>
+          <input type="checkbox" id="prefClipboard">
+          <span class="track" aria-hidden="true"></span>
+        </label>
+        <label class="switch" style="margin-bottom:14px">
+          <span>Masquer les secrets à l’affichage</span>
+          <input type="checkbox" id="prefHide">
+          <span class="track" aria-hidden="true"></span>
+        </label>
+        <label class="switch" style="margin-bottom:14px">
+          <span>Garder les récents pendant la session</span>
+          <input type="checkbox" id="prefRecents">
+          <span class="track" aria-hidden="true"></span>
+        </label>
+        <label class="switch">
+          <span>Son et vibration</span>
+          <input type="checkbox" id="prefSound">
+          <span class="track" aria-hidden="true"></span>
+        </label>
+      </section>
+
+      <section>
+        <p class="muted" style="margin-top:0">Remet tous les réglages à zéro sur cet appareil et oublie les récents.</p>
+        <button class="btn danger small" id="wipeLocal" type="button">Effacer les données de cet appareil</button>
+      </section>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
